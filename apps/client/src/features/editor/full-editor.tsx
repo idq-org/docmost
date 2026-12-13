@@ -116,6 +116,7 @@ export function FullEditor({
       fluid={fullPageWidth}
       size={!fullPageWidth && 900}
       className={classes.editor}
+      data-below-toolbar={showToolbar || undefined}
     >
       {showToolbar && !hasCover && (
         <div className={classes.toolbarSpacer} aria-hidden />
@@ -248,7 +249,7 @@ function PageByline({ creator, contributors, readOnly }: PageBylineProps) {
               {otherContributors.length > 0 && (
                 <>
                   <Divider />
-                  <Text size="xs" fw={500} c="dimmed" tt="uppercase">
+                  <Text size="xs" fw={500} c="dimmed">
                     {t("Contributors")}
                   </Text>
                   <Stack gap={0}>
