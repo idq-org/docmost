@@ -148,7 +148,7 @@ export default function StatusView(props: NodeViewProps) {
               </Box>
             ))}
           </Group>
-          <StatusPresetsList current={text} onSelect={(preset) => { updateAttributes(preset); setOpened(false); }} /* IDQ: ready-made statuses */ />
+          <StatusPresetsList current={text} onSelect={(preset) => { updateAttributes(preset); setOpened(false); editor.commands.focus(getPos() + node.nodeSize); }} /* IDQ: ready-made statuses */ />
         </Popover.Dropdown>
       </Popover>
     </NodeViewWrapper>
