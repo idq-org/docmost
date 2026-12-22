@@ -2,6 +2,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectKysely } from 'nestjs-kysely';
 import { RawBuilder, sql } from 'kysely';
 import { KyselyDB } from '@docmost/db/types/kysely.types';
+import { Page } from '@docmost/db/types/entity.types';
 import { LabelType } from '@docmost/db/repos/label/label.repo';
 import { SpaceMemberRepo } from '@docmost/db/repos/space/space-member.repo';
 import {
@@ -166,8 +167,7 @@ export class IdqTaskLabelStore {
    * old label too, which the next change removes).
    */
   async writeFields(
-    pageId: string,
-    workspaceId: string,
+    page: Pick<Page, 'id' | 'spaceId' | 'workspaceId'>,
     vocabulary: TaskVocabulary,
     update: TaskFieldsUpdate,
   ): Promise<{
@@ -184,6 +184,7 @@ export class IdqTaskLabelStore {
       }
     }
 
+    const { id: pageId, workspaceId } = page;
     return this.pageLock.run(pageId, async () => {
       const current = await this.db
         .selectFrom('pageLabels')
@@ -202,20 +203,12 @@ export class IdqTaskLabelStore {
       );
 
       if (plan.add.length > 0) {
-        await this.docmost.labelService.addLabelsToPage(
-          pageId,
-          plan.add,
-          workspaceId,
-        );
+        await this.docmost.labelService.addLabelsToPage(page, plan.add);
       }
       const remove = new Set(plan.remove);
       for (const label of current) {
         if (remove.has(label.name)) {
-          await this.docmost.labelService.removeLabelFromPage(
-            pageId,
-            label.id,
-            workspaceId,
-          );
+          await this.docmost.labelService.removeLabelFromPage(page, label.id);
         }
       }
 

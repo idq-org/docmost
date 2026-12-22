@@ -82,11 +82,19 @@ describeE2E('IDQ members map (e2e)', () => {
   let dario: Member;
   let elena: Member;
 
-  async function invite(email: string, name: string): Promise<Member> {
-    await api(admin, '/workspace/invites/create', {
-      emails: [email],
+  // One request for everyone: Docmost allows 5 per minute
+  async function invite(...people: [string, string][]): Promise<Member[]> {
+    const invites = await api(admin, '/workspace/invites/create', {
+      emails: people.map(([email]) => email),
       role: 'member',
     });
+    expect(invites.status).toBe(200);
+    const members: Member[] = [];
+    for (const [email, name] of people) members.push(await join(email, name));
+    return members;
+  }
+
+  async function join(email: string, name: string): Promise<Member> {
     const [row] = await sql`
       select id, token from workspace_invitations where email = ${email}`;
     const accepted = await api(null, '/workspace/invites/accept', {
@@ -148,11 +156,13 @@ describeE2E('IDQ members map (e2e)', () => {
     }
     admin = await login('admin@idq.test');
 
-    ada = await invite('ada.lovelace@idq.test', 'Ada Lovelace');
-    bruno = await invite('bruno.anonimo@idq.test', 'Bruno Anonimo');
-    carla = await invite('carla.anonima@idq.test', 'Carla Anonima');
-    dario = await invite('dario.rossi@idq.test', 'Dario Rossi');
-    elena = await invite('elena.nascosta@idq.test', 'Elena Nascosta');
+    [ada, bruno, carla, dario, elena] = await invite(
+      ['ada.lovelace@idq.test', 'Ada Lovelace'],
+      ['bruno.anonimo@idq.test', 'Bruno Anonimo'],
+      ['carla.anonima@idq.test', 'Carla Anonima'],
+      ['dario.rossi@idq.test', 'Dario Rossi'],
+      ['elena.nascosta@idq.test', 'Elena Nascosta'],
+    );
   }, 60000);
 
   afterAll(async () => {
@@ -381,10 +391,12 @@ describeE2E('IDQ members map (e2e)', () => {
 
     beforeAll(async () => {
       adminId = (await api(admin, '/users/me')).data.user.id;
-      fabio = await invite('fabio.consenso@idq.test', 'Fabio Consenso');
-      gina = await invite('gina.consenso@idq.test', 'Gina Consenso');
-      hana = await invite('hana.riservata@idq.test', 'Hana Riservata');
-      ivo = await invite('ivo.ritardo@idq.test', 'Ivo Ritardo');
+      [fabio, gina, hana, ivo] = await invite(
+        ['fabio.consenso@idq.test', 'Fabio Consenso'],
+        ['gina.consenso@idq.test', 'Gina Consenso'],
+        ['hana.riservata@idq.test', 'Hana Riservata'],
+        ['ivo.ritardo@idq.test', 'Ivo Ritardo'],
+      );
       await setLocation(hana, 'hidden');
     }, 30000);
 

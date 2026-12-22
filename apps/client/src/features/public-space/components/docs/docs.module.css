@@ -825,6 +825,16 @@
   line-height: 1.25;
 }
 
+@media (max-width: $mantine-breakpoint-sm) {
+  .root.root :global(.ProseMirror) h1 {
+    font-size: 1.5rem;
+  }
+
+  .root.root :global(.page-title .ProseMirror) h1 {
+    font-size: 1.875rem;
+  }
+}
+
 .root :global(.ProseMirror) a {
   color: var(--docs-accent);
 }
@@ -922,12 +932,6 @@
   :global(body):has(.root) {
     page: public-doc;
     background-color: #fff !important;
-  }
-
-  :global(html[data-docs-print-color-scheme="dark"])
-    .root.root
-    :global(.codeBlock svg) {
-    filter: invert(1) hue-rotate(180deg);
   }
 
   .header,

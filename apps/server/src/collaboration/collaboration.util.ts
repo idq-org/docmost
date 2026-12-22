@@ -67,6 +67,7 @@ import {
   MicrosoftFolder,
   CloudFile,
   CloudFolder,
+  HtmlBlock,
 } from '@docmost/editor-ext';
 import {
   extensions as coreExtensions,
@@ -162,6 +163,7 @@ export const tiptapExtensions = [
   TransclusionSource,
   TransclusionReference,
   BaseEmbed,
+  HtmlBlock,
   Footnotes,
   Footnote,
   FootnoteReference,
@@ -230,7 +232,9 @@ export function parseDocumentJson(
       error instanceof RangeError &&
       error.message.includes('Unknown node type')
     ) {
-      Logger.warn('Stripping unknown node types from document:', error.message);
+      Logger.warn(
+        `Stripping unknown node types from document: ${error.message}`,
+      );
       const cleaned = stripUnknownNodes(content, schema);
       return { content: cleaned, node: Node.fromJSON(schema, cleaned) };
     }
@@ -280,7 +284,7 @@ function stripUnknownNodes(
   }
 
   // Check if this node is unknown AFTER processing children
-  if (json.type && !schema.nodes[json.type]) {
+  if (!json.type || !schema.nodes[json.type]) {
     const label = json.attrs?.name;
     if (json.type === 'templateVariable' && typeof label === 'string' && label) {
       return { type: 'text', text: label, ...(json.marks && { marks: json.marks }) };
