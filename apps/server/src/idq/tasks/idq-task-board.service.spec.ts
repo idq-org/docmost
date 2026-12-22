@@ -20,6 +20,7 @@ const page = {
   title: 'Call the school',
   icon: null,
   spaceId: 'space-1',
+  workspaceId: workspace.id,
   position: 'a0',
   parentPageId: null,
   createdAt: new Date(),
@@ -94,8 +95,7 @@ describe('IdqTaskBoardService', () => {
       await board.setStatus(page.id, 'done', user, workspace);
 
       expect(labelStore.writeFields).toHaveBeenCalledWith(
-        page.id,
-        workspace.id,
+        page,
         DEFAULT_TASK_VOCABULARY,
         expect.objectContaining({ status: 'done' }),
       );
@@ -132,7 +132,7 @@ describe('IdqTaskBoardService', () => {
 
       await board.setFields(page.id, { priority: null }, user, workspace);
 
-      expect(labelStore.writeFields.mock.calls[0][3]).toEqual({
+      expect(labelStore.writeFields.mock.calls[0][2]).toEqual({
         status: undefined,
         priority: [],
         area: undefined,
@@ -210,7 +210,7 @@ describe('IdqTaskBoardService', () => {
       );
 
       expect(docmost.pageService.forceDelete).toHaveBeenCalledWith(
-        page.id,
+        page,
         workspace.id,
       );
       expect(audit.log).toHaveBeenCalledWith(

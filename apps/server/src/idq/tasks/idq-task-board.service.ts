@@ -345,12 +345,9 @@ export class IdqTaskBoardService {
 
     let change: StatusChange;
     try {
-      change = await this.labelStore.writeFields(
-        page.id,
-        workspace.id,
-        vocabulary,
-        { status: input.status },
-      );
+      change = await this.labelStore.writeFields(page, vocabulary, {
+        status: input.status,
+      });
     } catch (err) {
       // Without its status the page would be missing from the board, and a
       // retry would create it twice.
@@ -498,18 +495,12 @@ export class IdqTaskBoardService {
     );
 
     const { status, priority, areas, assignees } = input;
-    const change = await this.labelStore.writeFields(
-      page.id,
-      workspace.id,
-      vocabulary,
-      {
-        status,
-        priority:
-          priority === undefined ? undefined : priority ? [priority] : [],
-        area: areas,
-        assignee: assignees,
-      },
-    );
+    const change = await this.labelStore.writeFields(page, vocabulary, {
+      status,
+      priority: priority === undefined ? undefined : priority ? [priority] : [],
+      area: areas,
+      assignee: assignees,
+    });
     this.emitStatusChanged(page, workspace, user, change);
     return { page, vocabulary };
   }
@@ -595,7 +586,7 @@ export class IdqTaskBoardService {
     workspace: Workspace,
   ) {
     try {
-      await this.docmost.pageService.forceDelete(page.id, workspace.id);
+      await this.docmost.pageService.forceDelete(page, workspace.id);
       this.auditService.log({
         event: AuditEvent.PAGE_DELETED,
         resourceType: AuditResource.PAGE,

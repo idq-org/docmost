@@ -77,11 +77,12 @@ export async function findVisiblePage(ctx: ToolContext, id: string) {
 }
 
 async function fullPage(ctx: ToolContext, id: string) {
-  const { user } = ctx.principal;
+  const { user, workspace } = ctx.principal;
   const visible = await findVisiblePage(ctx, id);
   const page: any = await ctx.core.pages.getPage(
     await toDto(PageInfoDto, { pageId: visible.id, format: 'markdown' }),
     user,
+    workspace,
   );
   return {
     ...summarizePage(ctx, page),

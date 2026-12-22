@@ -28,12 +28,14 @@ export interface IWorkspace {
   allowPublicSpaces?: boolean;
   publicSpacesDirectory?: boolean;
   mcpEnabled?: boolean;
+  mcpToolChanges?: Record<string, boolean>;
   aiChatReadOnly?: boolean;
   aiChatWorkspaceKnowledgeOnly?: boolean;
   enforceMcpOauth?: boolean;
   trashRetentionDays?: number;
   restrictApiToAdmins?: boolean;
   allowMemberTemplates?: boolean;
+  htmlBlocks?: boolean;
   allowPersonalSpaces?: boolean;
   defaultPageEditMode?: string;
   defaultLocale?: string;
@@ -46,6 +48,7 @@ export interface IWorkspaceSettings {
   export?: IWorkspaceExportSettings;
   api?: IWorkspaceApiSettings;
   templates?: IWorkspaceTemplateSettings;
+  htmlBlocks?: IWorkspaceHtmlBlockSettings;
   spaces?: IWorkspaceSpaceSettings;
   publicSpaces?: IWorkspacePublicSpacesSettings;
   defaultPageEditMode?: string;
@@ -60,6 +63,7 @@ export interface IWorkspaceAiSettings {
   search?: boolean;
   generative?: boolean;
   mcp?: boolean;
+  mcpTools?: string[];
   enforceMcpOauth?: boolean;
   chat?: boolean;
   chatReadOnly?: boolean;
@@ -76,6 +80,10 @@ export interface IWorkspaceExportSettings {
 
 export interface IWorkspaceTemplateSettings {
   allowMemberTemplates?: boolean;
+}
+
+export interface IWorkspaceHtmlBlockSettings {
+  enabled?: boolean;
 }
 
 export interface IWorkspaceSpaceSettings {
