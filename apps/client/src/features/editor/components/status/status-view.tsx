@@ -7,6 +7,7 @@ import clsx from "clsx";
 import { useTranslation } from "react-i18next";
 import classes from "./status.module.css";
 import { STATUS_COLORS, type StatusColor } from "@docmost/editor-ext";
+import { StatusPresetsList } from "@/idq/status-presets/status-presets-list"; // IDQ: ready-made statuses
 
 const colorClassMap: Record<StatusColor, string> = {
   gray: classes.colorGray,
@@ -147,6 +148,7 @@ export default function StatusView(props: NodeViewProps) {
               </Box>
             ))}
           </Group>
+          <StatusPresetsList current={text} onSelect={(preset) => { updateAttributes(preset); setOpened(false); editor.commands.focus(getPos() + node.nodeSize); }} /* IDQ: ready-made statuses */ />
         </Popover.Dropdown>
       </Popover>
     </NodeViewWrapper>

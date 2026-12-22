@@ -18,3 +18,4 @@ apps/client/src/features/editor/full-editor.tsx  # renders IdqPageBlocks under t
 apps/client/src/components/layouts/global/global-sidebar.tsx  # spreads idqGlobalNavItems (apps/client/src/idq/global-nav.ts)
 apps/client/src/pages/settings/account/account-settings.tsx  # renders IdqProfileSections (apps/client/src/idq/profile-sections.tsx)
 apps/client/src/features/public-space/components/docs/docs-shell.tsx  # renders SourceLink on shares and public spaces
+apps/client/src/features/editor/components/status/status-view.tsx  # renders StatusPresetsList in the status badge popover (apps/client/src/idq/status-presets/)
