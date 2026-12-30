@@ -36,20 +36,26 @@ Conflicts can only happen in the Docmost files we modify, which are all listed i
 - `git grep -n "IDQ:"` lists our hook lines in Docmost files;
 - don't merge `pnpm-lock.yaml` by hand: take Docmost's version and regenerate it with `git checkout --theirs pnpm-lock.yaml && pnpm install --lockfile-only && git add pnpm-lock.yaml`.
 
-### The `SYNC_TOKEN` secret
+### The action's token
 
-The action uses the `SYNC_TOKEN` repository secret: a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) with resource owner `idq-org`, access to `idq-org/docmost` only, and these repository permissions set to *Read and write*: **Contents**, **Pull requests**, **Workflows**. Store it in *Settings → Secrets and variables → Actions*, and set a calendar reminder for its expiry date.
+The action uses the default `GITHUB_TOKEN`, which needs no setup and never has to be renewed. It has two limits:
 
-Without the secret the action falls back to the default `GITHUB_TOKEN`, which has two limits:
+- GitHub never lets it update files in `.github/workflows`, so the sync fails when Docmost changes its own workflows, which is rare (the error mentions `workflows` permission);
+- the PRs it opens don't trigger CI, so the action starts CI on the PR itself.
 
-- GitHub never lets it update files in `.github/workflows`, so the sync fails whenever Docmost changes its own workflows (the error mentions `workflows` permission);
-- the PRs it opens don't trigger CI, so the action starts CI on the PR by hand.
-
-If the sync fails anyway (missing or expired token), update `main` with your own account (it needs the `workflow` scope in `gh`), then rerun the action so it opens the PR:
+When the sync fails because of the first limit, update `main` with your own account (it needs the `workflow` scope in `gh`), then rerun the action so it opens the PR:
 
 ```sh
 gh repo sync idq-org/docmost --branch main
 ```
+
+The action also accepts a personal token without these limits, in the optional `SYNC_TOKEN` repository secret. We don't set it: personal tokens expire, and with an expired one the action fails on every run (`Bad credentials`) instead of falling back to `GITHUB_TOKEN`. If that happens, delete the secret:
+
+```sh
+gh secret delete SYNC_TOKEN -R idq-org/docmost
+```
+
+If we ever need it again, it's a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with resource owner `idq-org`, access to `idq-org/docmost` only, and these repository permissions set to *Read and write*: **Contents**, **Pull requests**, **Workflows**.
 
 ## CI and deploy
 
@@ -60,7 +66,7 @@ Docmost runs at https://app.informaticidiquartiere.org, on the Hostinger VPS, in
   - `unit-tests` runs the IDQ unit tests of server and client (see [Tests](#tests)), with the Node version of the image;
   - `upstream-files` fails if the PR modifies a Docmost file that isn't listed in [`idq-upstream-files.txt`](idq-upstream-files.txt) (see [Keeping upstream merges easy](#keeping-upstream-merges-easy)).
 
-  For Sync upstream PRs opened without `SYNC_TOKEN`, Sync upstream starts CI itself (or by hand: *Actions → CI → Run workflow* with the PR number), and the results are written as statuses on the PR head. The actions CI uses are pinned to a commit SHA, with the version in a comment: to update one, use the SHA of the new release tag.
+  For the PRs it opens, Sync upstream starts CI itself (or by hand: *Actions → CI → Run workflow* with the PR number), and the results are written as statuses on the PR head. The actions CI uses are pinned to a commit SHA, with the version in a comment: to update one, use the SHA of the new release tag.
 - [`Deploy`](workflows/idq-deploy.yml) runs on every push to `idq` (that is, on every merge), except when only files in `.github/` change, and runs `/srv/docmost/deploy.sh` on the VPS: it brings the code to `origin/idq` and rebuilds the containers. It can be rerun by hand from *Actions → Deploy → Run workflow*.
 
 Never edit `/srv/docmost/src` by hand on the VPS: every deploy resets it to `origin/idq`.
