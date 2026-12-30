@@ -244,7 +244,7 @@ export const pageTools = [
           'Nothing to update: pass title, icon or content',
         );
       }
-      const { user } = ctx.principal;
+      const { user, workspace } = ctx.principal;
       const page = await findVisiblePage(ctx, args.page_id);
       await ctx.core.pages.update(
         await toDto(UpdatePageDto, {
@@ -259,6 +259,7 @@ export const pageTools = [
           format: args.markdown !== undefined ? 'markdown' : undefined,
         }),
         user,
+        workspace,
       );
       return fullPage(ctx, page.id);
     },

@@ -19,6 +19,7 @@ import {
   IconTemplate,
   IconTrash,
 } from "@tabler/icons-react";
+import { IconChartTrendingUp } from "@/components/icons/icon-chart-trending-up";
 import {
   useSpaceWatchStatusQuery,
   useWatchSpaceMutation,
@@ -64,6 +65,7 @@ const TemplatePickerModal = React.lazy(
   () => import("@/ee/template/components/template-picker-modal"),
 );
 import { useHasFeature } from "@/ee/hooks/use-feature";
+import { useAnalyticsDisabled } from "@/ee/analytics/hooks/use-analytics-disabled";
 import { useUpgradeLabel } from "@/ee/hooks/use-upgrade-label";
 import { Feature } from "@/ee/features";
 import { useExportDisabled } from "@/ee/security/hooks/use-export-disabled.ts";
@@ -79,6 +81,7 @@ export function SpaceSidebar() {
 
   const { spaceSlug } = useParams();
   const { data: space } = useGetSpaceBySlugQuery(spaceSlug);
+  const analyticsDisabled = useAnalyticsDisabled();
 
   const spaceRules = space?.membership?.permissions;
   const spaceAbility = useSpaceAbility(spaceRules);
@@ -231,7 +234,12 @@ export function SpaceSidebar() {
             <Group gap="xs" wrap="nowrap">
               <SpaceMenu
                 spaceId={space.id}
+                analyticsDisabled={analyticsDisabled}
                 canManagePages={canManagePages}
+                canManageSettings={spaceAbility.can(
+                  SpaceCaslAction.Manage,
+                  SpaceCaslSubject.Settings,
+                )}
                 onSpaceSettings={openSettings}
               />
 
@@ -272,12 +280,16 @@ export function SpaceSidebar() {
 
 interface SpaceMenuProps {
   spaceId: string;
+  analyticsDisabled: boolean;
   canManagePages: boolean;
+  canManageSettings: boolean;
   onSpaceSettings: () => void;
 }
 function SpaceMenu({
   spaceId,
+  analyticsDisabled,
   canManagePages,
+  canManageSettings,
   onSpaceSettings,
 }: SpaceMenuProps) {
   const { t } = useTranslation();
@@ -291,6 +303,7 @@ function SpaceMenu({
     { open: openTemplatePicker, close: closeTemplatePicker },
   ] = useDisclosure(false);
   const hasTemplates = useHasFeature(Feature.TEMPLATES);
+  const hasAnalytics = useHasFeature(Feature.ANALYTICS);
   const upgradeLabel = useUpgradeLabel();
   const { exportDisabled, exportDisabledLabel } = useExportDisabled(spaceSlug);
 
@@ -410,6 +423,26 @@ function SpaceMenu({
               >
                 {t("Space settings")}
               </Menu.Item>
+
+              {canManageSettings && !analyticsDisabled && (
+                <Tooltip
+                  label={upgradeLabel}
+                  disabled={hasAnalytics}
+                  position="right"
+                  withArrow
+                >
+                  <Menu.Item
+                    component={Link}
+                    to={`/s/${spaceSlug}/analytics`}
+                    onClick={hasAnalytics ? undefined : (e) => e.preventDefault()}
+                    leftSection={<IconChartTrendingUp size={16} />}
+                    data-disabled={!hasAnalytics || undefined}
+                    aria-disabled={!hasAnalytics || undefined}
+                  >
+                    {t("Analytics")}
+                  </Menu.Item>
+                </Tooltip>
+              )}
 
               <Menu.Item
                 component={Link}
